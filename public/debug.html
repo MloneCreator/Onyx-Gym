@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Debug Page</title>
+  <style>
+    body { background: #111; color: white; font-family: monospace; padding: 20px; }
+    .error { background: #500; padding: 10px; margin: 5px 0; border-radius: 4px; word-break: break-all; }
+    .log { background: #050; padding: 10px; margin: 5px 0; border-radius: 4px; }
+    .warn { background: #550; padding: 10px; margin: 5px 0; border-radius: 4px; }
+    h1 { color: #CCFF00; }
+  </style>
+</head>
+<body>
+  <h1>🔍 Debug Console</h1>
+  <p>Open this page at <a href="http://localhost:3000/debug.html" style="color:#CCFF00">http://localhost:3000/debug.html</a></p>
+  <div id="output"></div>
+  <script>
+    const out = document.getElementById('output');
+    function log(type, ...args) {
+      const el = document.createElement('div');
+      el.className = type;
+      el.textContent = `[${type.toUpperCase()}] ${args.map(a => {
+        if (a instanceof Error) return a.message + '\n' + a.stack;
+        try { return JSON.stringify(a); } catch(e) { return String(a); }
+      }).join(' ')}`;
+      out.appendChild(el);
+    }
+    const origError = console.error.bind(console);
+    const origWarn = console.warn.bind(console);
+    const origLog = console.log.bind(console);
+    console.error = (...a) => { log('error', ...a); origError(...a); };
+    console.warn = (...a) => { log('warn', ...a); origWarn(...a); };
+    console.log = (...a) => { log('log', ...a); origLog(...a); };
+    window.addEventListener('error', (e) => {
+      log('error', `UNCAUGHT: ${e.message} at ${e.filename}:${e.lineno}:${e.colno}`);
+    });
+    window.addEventListener('unhandledrejection', (e) => {
+      log('error', `UNHANDLED PROMISE: ${e.reason}`);
+    });
+
+    // Now load the actual app in an iframe
+    const iframe = document.createElement('iframe');
+    iframe.src = 'http://localhost:3000/';
+    iframe.style.cssText = 'width:100%;height:400px;border:2px solid #CCFF00;margin-top:20px;';
+    
+    // Try to intercept iframe console
+    iframe.onload = () => {
+      try {
+        const iWin = iframe.contentWindow;
+        if (iWin) {
+          const iOrigError = iWin.console.error.bind(iWin.console);
+          iWin.console.error = (...a) => { log('error', '[iframe]', ...a); iOrigError(...a); };
+          iWin.addEventListener('error', (e) => {
+            log('error', `[iframe UNCAUGHT] ${e.message} at ${e.filename}:${e.lineno}`);
+          });
+          iWin.addEventListener('unhandledrejection', (e) => {
+            log('error', `[iframe PROMISE] ${e.reason}`);
+          });
+          const rootEl = iWin.document.getElementById('root');
+          log('log', `iframe #root children count: ${rootEl ? rootEl.children.length : 'NOT FOUND'}`);
+          log('log', `iframe #root innerHTML length: ${rootEl ? rootEl.innerHTML.length : 0}`);
+        }
+      } catch(e) {
+        log('warn', 'Cannot access iframe (cross-origin?): ' + e.message);
+      }
+    };
+    document.body.appendChild(iframe);
+
+    log('log', 'Debug page loaded. Checking iframe...');
+  </script>
+</body>
+</html>

@@ -1,0 +1,105 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;900&display=swap');
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+@plugin "@tailwindcss/typography";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+    --font-heading: 'Inter', sans-serif;
+    --font-sans: 'Inter', sans-serif;
+    
+    --color-background: var(--background);
+    --color-foreground: var(--foreground);
+    
+    --color-card: var(--card);
+    --color-card-foreground: var(--card-foreground);
+    
+    --color-popover: var(--popover);
+    --color-popover-foreground: var(--popover-foreground);
+    
+    --color-primary: var(--primary);
+    --color-primary-foreground: var(--primary-foreground);
+    
+    --color-secondary: var(--secondary);
+    --color-secondary-foreground: var(--secondary-foreground);
+    
+    --color-muted: var(--muted);
+    --color-muted-foreground: var(--muted-foreground);
+    
+    --color-accent: var(--accent);
+    --color-accent-foreground: var(--accent-foreground);
+    
+    --color-destructive: var(--destructive);
+    --color-destructive-foreground: var(--destructive-foreground);
+    
+    --color-border: var(--border);
+    --color-input: var(--input);
+    --color-ring: var(--ring);
+    
+    --radius-sm: 2px;
+    --radius-md: 4px;
+    --radius-lg: 8px;
+}
+
+:root {
+    --background: #0F0F10;
+    --foreground: #FFFFFF;
+    
+    --card: #1C1C1E;
+    --card-foreground: #FFFFFF;
+    
+    --popover: #1C1C1E;
+    --popover-foreground: #FFFFFF;
+    
+    --primary: #CCFF00;
+    --primary-foreground: #000000;
+    
+    --secondary: #2C2C2E;
+    --secondary-foreground: #FFFFFF;
+    
+    --muted: #2C2C2E;
+    --muted-foreground: #8E8E93;
+    
+    --accent: #CCFF00;
+    --accent-foreground: #000000;
+    
+    --destructive: oklch(0.577 0.245 27.325);
+    --destructive-foreground: #FFFFFF;
+    
+    --border: #2C2C2E;
+    --input: #2C2C2E;
+    --ring: #CCFF00;
+    
+    --radius: 0.25rem;
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+    }
+  body {
+    @apply bg-background text-foreground;
+    font-feature-settings: "rlig" 1, "calt" 1;
+    }
+}
+
+/* Custom Geometric Balance Utilities */
+.text-dim { color: #8E8E93; }
+.bg-surface { background-color: #1C1C1E; }
+.border-geometric { border: 1px solid #2C2C2E; }
+
+.custom-scrollbar::-webkit-scrollbar {
+  width: 4px;
+}
+.custom-scrollbar::-webkit-scrollbar-track {
+  background: transparent;
+}
+.custom-scrollbar::-webkit-scrollbar-thumb {
+  background: #2C2C2E;
+  border-radius: 10px;
+}
+.custom-scrollbar::-webkit-scrollbar-thumb:hover {
+  background: #CCFF00;
+}
