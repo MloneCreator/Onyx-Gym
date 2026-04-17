@@ -6,6 +6,7 @@ import dotenv from "dotenv";
 import Stripe from "stripe";
 import multer from "multer";
 import fs from "fs";
+import apiApp from "./api/index.js";
 import { generateWorkoutPlan } from "./src/lib/gemini";
 
 dotenv.config();
@@ -64,53 +65,8 @@ async function startServer() {
   // Serve uploads directory
   app.use("/uploads", express.static(uploadDir));
 
-  // API Routes
-  app.get("/api/health", (req, res) => {
-    res.json({ status: "ok" });
-  });
-
-  // IA Workout Generation API
-  app.post("/api/generate-workout", async (req, res) => {
-    try {
-      const { weight, height, goal } = req.body;
-      const plan = await generateWorkoutPlan({ weight, height, goal });
-      res.json({ plan });
-    } catch (error) {
-      console.error("Gemini API Error:", error);
-      res.status(500).json({ error: "Falha ao gerar o plano de treino. Verifique a chave da API Gemini." });
-    }
-  });
-
-  // Stripe Checkout Session
-  app.post("/api/create-checkout-session", async (req, res) => {
-    if (!stripe) {
-      return res.status(500).json({ error: "Stripe not configured" });
-    }
-
-    const { priceId, userId } = req.body;
-
-    try {
-      const session = await stripe.checkout.sessions.create({
-        mode: "subscription",
-        payment_method_types: ["card"],
-        line_items: [
-          {
-            price: priceId,
-            quantity: 1,
-          },
-        ],
-        success_url: `${process.env.APP_URL}/dashboard?session_id={CHECKOUT_SESSION_ID}`,
-        cancel_url: `${process.env.APP_URL}/plans`,
-        metadata: {
-          userId,
-        },
-      });
-
-      res.json({ id: session.id });
-    } catch (error: any) {
-      res.status(500).json({ error: error.message });
-    }
-  });
+  // Mount API endpoints from Vercel serverless configuration
+  app.use(apiApp);
 
   // Vite middleware for development
   if (process.env.NODE_ENV !== "production") {
